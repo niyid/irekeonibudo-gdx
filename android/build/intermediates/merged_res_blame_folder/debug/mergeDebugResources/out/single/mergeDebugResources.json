@@ -1,0 +1,18 @@
+[
+    {
+        "merged": "com.techducat.irekeonibudo.android-debug-4:/mipmap-anydpi-v26_ic_launcher.xml.flat",
+        "source": "com.techducat.irekeonibudo.android-android-5:/mipmap-anydpi-v26/ic_launcher.xml"
+    },
+    {
+        "merged": "com.techducat.irekeonibudo.android-debug-4:/mipmap-anydpi-v26_ic_launcher_round.xml.flat",
+        "source": "com.techducat.irekeonibudo.android-android-5:/mipmap-anydpi-v26/ic_launcher_round.xml"
+    },
+    {
+        "merged": "com.techducat.irekeonibudo.android-debug-4:/drawable_ic_launcher_background.xml.flat",
+        "source": "com.techducat.irekeonibudo.android-android-5:/drawable/ic_launcher_background.xml"
+    },
+    {
+        "merged": "com.techducat.irekeonibudo.android-debug-4:/drawable_ic_launcher_foreground.xml.flat",
+        "source": "com.techducat.irekeonibudo.android-android-5:/drawable/ic_launcher_foreground.xml"
+    }
+]

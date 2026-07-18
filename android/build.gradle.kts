@@ -15,6 +15,13 @@ android {
         targetSdk = (findProperty("androidTargetSdk") as String?)?.toInt() ?: 34
         versionCode = 1
         versionName = "1.0.0"
+
+        // LibGDX ships native .so libraries per ABI; keep all four so the same APK runs everywhere.
+        // For a smaller release build, split by ABI or use Android App Bundles instead.
+        ndk {
+            //noinspection ChromeOsAbiSupport
+            abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
+        }
     }
 
     sourceSets {
@@ -51,12 +58,6 @@ android {
         }
     }
 
-    // LibGDX ships native .so libraries per ABI; keep all four so the same APK runs everywhere.
-    // For a smaller release build, split by ABI or use Android App Bundles instead.
-    ndk {
-        //noinspection ChromeOsAbiSupport
-        abiFilters += listOf("armeabi-v7a", "arm64-v8a", "x86", "x86_64")
-    }
 }
 
 dependencies {

@@ -35,7 +35,7 @@ class TitleScreen(private val game: IrekeOnibudoGame) : Screen {
     private val root = Table().apply { setFillParent(true) }
 
     init {
-        stage.addActor(AppBackgroundActor().apply { setFillParent(true) })
+        stage.addActor(AppBackgroundActor())
         stage.addActor(root)
         root.pad(24f)
 

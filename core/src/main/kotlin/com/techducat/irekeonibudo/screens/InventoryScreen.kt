@@ -28,7 +28,7 @@ class InventoryScreen(private val game: IrekeOnibudoGame) : Screen {
     private val listTable = Table()
 
     init {
-        stage.addActor(AppBackgroundActor().apply { setFillParent(true) })
+        stage.addActor(AppBackgroundActor())
         val root = Table().apply { setFillParent(true) }
         stage.addActor(root)
 

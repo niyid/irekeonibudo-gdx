@@ -20,6 +20,16 @@ class AppBackgroundActor : Actor() {
         List(60) { Triple(rng.nextFloat(), rng.nextFloat(), 0.5f + rng.nextFloat() * 1.4f) }
     }
 
+    // Actor (unlike Table/WidgetGroup) doesn't implement Layout, so it has no setFillParent.
+    // Keep this actor's bounds in sync with its stage every frame instead.
+    override fun act(delta: Float) {
+        super.act(delta)
+        stage?.let {
+            setSize(it.width, it.height)
+            setPosition(0f, 0f)
+        }
+    }
+
     override fun draw(batch: Batch, parentAlpha: Float) {
         val x = this.x
         val y = this.y

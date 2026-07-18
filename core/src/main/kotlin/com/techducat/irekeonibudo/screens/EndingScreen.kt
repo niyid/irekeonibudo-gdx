@@ -27,7 +27,7 @@ class EndingScreen(private val game: IrekeOnibudoGame) : Screen {
     init {
         val node = game.controller.state.currentNode
 
-        stage.addActor(AppBackgroundActor().apply { setFillParent(true) })
+        stage.addActor(AppBackgroundActor())
         val root = Table().apply { pad(24f) }
         val scrollPane = ScrollPane(root).apply {
             setScrollingDisabled(true, false)

@@ -31,7 +31,7 @@ class StoryScreen(private val game: IrekeOnibudoGame) : Screen {
     private var renderedNode: StoryNode? = null
 
     init {
-        stage.addActor(AppBackgroundActor().apply { setFillParent(true) })
+        stage.addActor(AppBackgroundActor())
 
         val root = Table().apply { setFillParent(true) }
         stage.addActor(root)

@@ -61,7 +61,7 @@ class EncounterScreen(private val game: IrekeOnibudoGame) : Screen {
     private var lastLogSize = -1
 
     init {
-        stage.addActor(AppBackgroundActor().apply { setFillParent(true) })
+        stage.addActor(AppBackgroundActor())
         val root = Table().apply { setFillParent(true) }
         stage.addActor(root)
 

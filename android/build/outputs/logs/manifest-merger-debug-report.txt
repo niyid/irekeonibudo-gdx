@@ -1,0 +1,74 @@
+-- Merging decision tree log ---
+manifest
+ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:2:1-27:12
+INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:2:1-27:12
+INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:2:1-27:12
+INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:2:1-27:12
+MERGED from [com.badlogicgames.gdx:gdx-backend-android:1.12.1] /home/niyid/.gradle/caches/transforms-4/02596bf7023d864e10ae32d49130361c/transformed/gdx-backend-android-1.12.1/AndroidManifest.xml:2:1-13:12
+	package
+		INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml
+	android:versionName
+		INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml
+	android:versionCode
+		INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml
+	xmlns:android
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:2:11-69
+application
+ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:4:5-25:19
+INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:4:5-25:19
+	android:extractNativeLibs
+		INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml
+	android:supportsRtl
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:8:9-35
+	android:label
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:7:9-41
+	android:hardwareAccelerated
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:10:9-43
+	android:icon
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:6:9-43
+	android:allowBackup
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:5:9-35
+	android:banner
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:11:9-45
+	android:theme
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:9:9-67
+activity#com.techducat.irekeonibudo.AndroidLauncher
+ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:13:9-24:20
+	android:screenOrientation
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:17:13-49
+	android:label
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:16:13-45
+	android:exported
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:15:13-36
+	android:configChanges
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:18:13-96
+	android:theme
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:19:13-71
+	android:name
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:14:13-44
+intent-filter#action:name:android.intent.action.MAIN+category:name:android.intent.category.LAUNCHER
+ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:20:13-23:29
+action#android.intent.action.MAIN
+ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:21:17-69
+	android:name
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:21:25-66
+category#android.intent.category.LAUNCHER
+ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:22:17-77
+	android:name
+		ADDED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml:22:27-74
+uses-sdk
+INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml reason: use-sdk injection requested
+INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml
+INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml
+MERGED from [com.badlogicgames.gdx:gdx-backend-android:1.12.1] /home/niyid/.gradle/caches/transforms-4/02596bf7023d864e10ae32d49130361c/transformed/gdx-backend-android-1.12.1/AndroidManifest.xml:5:5-7:41
+MERGED from [com.badlogicgames.gdx:gdx-backend-android:1.12.1] /home/niyid/.gradle/caches/transforms-4/02596bf7023d864e10ae32d49130361c/transformed/gdx-backend-android-1.12.1/AndroidManifest.xml:5:5-7:41
+	android:targetSdkVersion
+		INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml
+	android:minSdkVersion
+		INJECTED from /home/niyid/git/irekeonibudo-gdx/android/AndroidManifest.xml
+uses-feature#0x00020000
+ADDED from [com.badlogicgames.gdx:gdx-backend-android:1.12.1] /home/niyid/.gradle/caches/transforms-4/02596bf7023d864e10ae32d49130361c/transformed/gdx-backend-android-1.12.1/AndroidManifest.xml:9:5-11:35
+	android:glEsVersion
+		ADDED from [com.badlogicgames.gdx:gdx-backend-android:1.12.1] /home/niyid/.gradle/caches/transforms-4/02596bf7023d864e10ae32d49130361c/transformed/gdx-backend-android-1.12.1/AndroidManifest.xml:10:9-41
+	android:required
+		ADDED from [com.badlogicgames.gdx:gdx-backend-android:1.12.1] /home/niyid/.gradle/caches/transforms-4/02596bf7023d864e10ae32d49130361c/transformed/gdx-backend-android-1.12.1/AndroidManifest.xml:11:9-32
