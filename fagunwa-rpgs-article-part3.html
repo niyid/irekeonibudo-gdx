@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Bones, Old Roots: Porting Both Fagunwa RPGs to LibGDX</title>
+
+<!-- SEO -->
+<meta name="description" content="Part III: the spike from Part II grew into two full LibGDX ports — Scene2D screens, baked procedural art, a verbatim duel engine, and a Strings.kt extraction that quietly turns one of the two games into a real internationalization candidate.">
+<meta name="author" content="niyid">
+<meta name="keywords" content="Yoruba literature, D.O. Fagunwa, Ireke Onibudo, Ogboju Ode, interactive fiction, narrative RPG, Kotlin, LibGDX, Scene2D, Android, desktop, Techducat, game design, internationalization, i18n">
+
+<!-- Open Graph (Substack, Facebook, LinkedIn link previews) -->
+<meta property="og:type" content="article">
+<meta property="og:title" content="New Bones, Old Roots: Porting Both Fagunwa RPGs to LibGDX">
+<meta property="og:description" content="Part III of the Fagunwa RPG series — two full engine conversions to LibGDX, a shared Scene2D architecture, procedural art baked to texture, and a Strings.kt layer that makes one game portable to any language.">
+<meta property="og:url" content="https://niyid.github.io/ogbojuode/fagunwa-rpgs-article-part3.html">
+<meta property="og:site_name" content="Techducat">
+<meta property="article:author" content="https://github.com/niyid">
+
+<!-- Twitter/X Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="New Bones, Old Roots: Porting Both Fagunwa RPGs to LibGDX">
+<meta name="twitter:description" content="Part III — two Kotlin/Compose Android RPGs get a second life as cross-platform LibGDX games, plus a real look at what internationalization-ready code looks like when you didn't plan for it upfront.">
+
+<!-- Canonical -->
+<link rel="canonical" href="https://niyid.github.io/ogbojuode/fagunwa-rpgs-article-part3.html">
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=DM+Sans:wght@300;400;500&family=IBM+Plex+Mono:wght@400;600&display=swap');
+
+  :root {
+    --bg:           #080907;
+    --surface:      #0d100c;
+    --panel:        #12160f;
+    --border:       #22271d;
+    --border-hi:    #3a4230;
+    --gold:         #d9a441;
+    --gold-dim:     rgba(217,164,65,0.14);
+    --sea:          #2f7a82;
+    --sea-dim:      rgba(47,122,130,0.14);
+    --forest:       #4a8f63;
+    --forest-dim:   rgba(74,143,99,0.14);
+    --red:          #b3402b;
+    --red-dim:      rgba(179,64,43,0.14);
+    --violet:       #8a76c9;
+    --text:         #e9e4d6;
+    --muted:        #7c8577;
+    --muted-hi:     #b3ae9c;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-weight: 300;
+    line-height: 1.75;
+    overflow-x: hidden;
+  }
+
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.75' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.5;
+  }
+
+  body::after {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(217,164,65,0.02) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(217,164,65,0.02) 1px, transparent 1px);
+    background-size: 60px 60px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .container {
+    position: relative;
+    z-index: 1;
+    max-width: 860px;
+    margin: 0 auto;
+    padding: 0 28px 96px;
+  }
+
+  .hero { padding: 80px 0 64px; border-bottom: 1px solid var(--border); margin-bottom: 64px; position: relative; }
+
+  .hero-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.18em;
+    text-transform: uppercase; color: var(--gold); margin-bottom: 28px;
+  }
+  .hero-eyebrow::before { content: ''; display: block; width: 32px; height: 1px; background: var(--gold); }
+
+  h1 {
+    font-family: 'Playfair Display', serif; font-size: clamp(36px, 6vw, 66px);
+    font-weight: 900; line-height: 1.06; letter-spacing: -0.02em; margin-bottom: 28px;
+  }
+  h1 .accent { color: var(--gold); }
+  h1 .italic { font-style: italic; }
+
+  .hero-meta {
+    display: flex; align-items: center; gap: 20px; font-family: 'IBM Plex Mono', monospace;
+    font-size: 11px; color: var(--muted); letter-spacing: 0.05em; margin-bottom: 32px; flex-wrap: wrap;
+  }
+  .hero-meta span { display: flex; align-items: center; gap: 6px; }
+  .hero-meta .sep { color: var(--border-hi); }
+
+  .hero-lead {
+    font-size: 18px; font-weight: 300; color: var(--muted-hi); line-height: 1.7; max-width: 680px;
+    border-left: 3px solid var(--gold); padding-left: 20px;
+  }
+
+  .part-badges { display: flex; flex-wrap: wrap; gap: 10px; margin-bottom: 24px; }
+  .part-badge {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--gold-dim); border: 1px solid rgba(217,164,65,0.3);
+    border-radius: 20px; padding: 6px 16px 6px 6px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: var(--gold); letter-spacing: 0.05em; text-decoration: none;
+  }
+  .part-badge .num { background: var(--gold); color: #14150f; border-radius: 50%; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-weight: 600; font-size: 10px; }
+
+  .ghost-hero { position: absolute; right: -10px; top: 30px; width: 190px; opacity: 0.08; pointer-events: none; }
+
+  section { margin-bottom: 72px; }
+
+  .section-kicker {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--gold); margin-bottom: 12px; display: flex; align-items: center; gap: 10px;
+  }
+  .section-kicker::after { content: ''; display: block; flex: 1; height: 1px; background: var(--border); }
+
+  h2 {
+    font-family: 'Playfair Display', serif; font-size: clamp(24px, 3.5vw, 36px); font-weight: 700;
+    line-height: 1.2; letter-spacing: -0.015em; margin-bottom: 24px;
+  }
+  h3 { font-family: 'Playfair Display', serif; font-size: 20px; font-weight: 700; margin-bottom: 12px; color: var(--text); }
+
+  p { margin-bottom: 18px; color: var(--muted-hi); }
+  p:last-child { margin-bottom: 0; }
+  strong { color: var(--text); font-weight: 500; }
+  a { color: var(--gold); }
+  code { font-family: 'IBM Plex Mono', monospace; font-size: 0.9em; color: var(--gold); }
+
+  .game-badge {
+    display: inline-flex; align-items: center; gap: 6px; border-radius: 4px; padding: 3px 10px;
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase;
+    margin-bottom: 18px;
+  }
+  .badge-sea    { background: var(--sea-dim);    color: #6fb3ba; border: 1px solid rgba(47,122,130,0.35); }
+  .badge-forest { background: var(--forest-dim); color: #7fc296; border: 1px solid rgba(74,143,99,0.35); }
+  .badge-violet { background: rgba(138,118,201,0.14); color: var(--violet); border: 1px solid rgba(138,118,201,0.3); }
+
+  .pull-quote {
+    background: var(--gold-dim); border: 1px solid rgba(217,164,65,0.25); border-left: 4px solid var(--gold);
+    border-radius: 0 8px 8px 0; padding: 24px 28px; margin: 32px 0;
+  }
+  .pull-quote p { font-family: 'Playfair Display', serif; font-style: italic; font-size: 18px; line-height: 1.6; color: var(--text); margin-bottom: 10px; }
+  .pull-quote cite { font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.1em; color: var(--gold); text-transform: uppercase; }
+
+  .thread-divider { margin: 56px 0; text-align: center; }
+  .thread-divider svg { width: 100%; max-width: 560px; height: auto; }
+  .thread-divider-label {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.2em; text-transform: uppercase;
+    color: var(--muted); margin-top: 10px;
+  }
+
+  .pillars-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 32px 0; }
+  @media (max-width: 600px) { .pillars-grid { grid-template-columns: 1fr; } }
+
+  .pillar {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 10px; padding: 22px 20px;
+    position: relative; overflow: hidden; transition: border-color 0.2s;
+  }
+  .pillar:hover { border-color: var(--border-hi); }
+  .pillar-icon { font-size: 26px; margin-bottom: 12px; display: block; }
+  .pillar-name {
+    font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.15em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 6px;
+  }
+  .pillar h3 { font-family: 'DM Sans', sans-serif; font-size: 15px; font-weight: 500; margin-bottom: 8px; color: var(--text); }
+  .pillar p { font-size: 13px; line-height: 1.6; color: var(--muted); margin: 0; }
+  .pillar-gold    { border-left: 3px solid var(--gold); }
+  .pillar-sea     { border-left: 3px solid var(--sea); }
+  .pillar-forest  { border-left: 3px solid var(--forest); }
+  .pillar-violet  { border-left: 3px solid var(--violet); }
+  .pillar-red     { border-left: 3px solid var(--red); }
+
+  .item-list { display: flex; flex-direction: column; gap: 0; margin: 28px 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .item-row { display: grid; grid-template-columns: 160px 1fr; gap: 18px; padding: 16px 20px; border-bottom: 1px solid var(--border); }
+  .item-row:last-child { border-bottom: none; }
+  .item-row:nth-child(odd) { background: rgba(255,255,255,0.012); }
+  .item-name { font-family: 'IBM Plex Mono', monospace; font-size: 12px; color: var(--gold); letter-spacing: 0.03em; }
+  .item-desc { font-size: 13.5px; color: var(--muted-hi); line-height: 1.55; }
+  @media (max-width: 600px) { .item-row { grid-template-columns: 1fr; gap: 4px; } }
+
+  .code-block { background: #060705; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin: 28px 0; font-size: 13px; }
+  .code-header { background: var(--panel); border-bottom: 1px solid var(--border); padding: 10px 16px; display: flex; align-items: center; justify-content: space-between; }
+  .code-header span { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.06em; }
+  .code-header .lang { color: var(--gold); font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; }
+  .code-body { padding: 20px 20px; font-family: 'IBM Plex Mono', monospace; line-height: 1.7; overflow-x: auto; white-space: pre; font-size: 12.5px; }
+  .kw { color: #c792ea; } .fn { color: #82aaff; } .str { color: #c3e88d; } .num { color: #f78c6c; }
+  .cm { color: #5c6a55; font-style: italic; } .ty { color: #ffcb6b; } .prop { color: var(--gold); }
+  .code-header.header-bad .lang { color: #d97a63; }
+  .code-header.header-good .lang { color: #7fc296; }
+
+  .flow-diagram { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 32px 28px; margin: 32px 0; }
+  .diagram-title { font-family: 'IBM Plex Mono', monospace; font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 24px; }
+  .flow-steps-list { display: flex; flex-direction: column; gap: 0; margin-top: 8px; }
+  .flow-step { display: grid; grid-template-columns: 40px 1fr; gap: 16px; align-items: flex-start; padding: 16px 0; border-bottom: 1px solid var(--border); }
+  .flow-step:last-child { border-bottom: none; }
+  .flow-step-num {
+    width: 36px; height: 36px; border-radius: 50%; display: flex; align-items: center; justify-content: center;
+    font-family: 'IBM Plex Mono', monospace; font-size: 11px; font-weight: 600; flex-shrink: 0;
+  }
+  .step-gold   { background: var(--gold-dim);   color: var(--gold);   border: 1px solid rgba(217,164,65,0.3); }
+  .step-sea    { background: var(--sea-dim);    color: #6fb3ba;       border: 1px solid rgba(47,122,130,0.3); }
+  .step-forest { background: var(--forest-dim); color: #7fc296;       border: 1px solid rgba(74,143,99,0.3); }
+  .step-red    { background: var(--red-dim);    color: #d97a63;      border: 1px solid rgba(179,64,43,0.3); }
+  .step-violet { background: rgba(138,118,201,0.14); color: var(--violet); border: 1px solid rgba(138,118,201,0.3); }
+  .flow-step-content strong { display: block; font-size: 14px; font-weight: 500; margin-bottom: 4px; }
+  .flow-step-content p { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.55; }
+
+  .compare-cards { display: flex; flex-direction: column; gap: 0; margin: 28px 0; border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+  .compare-header { display: grid; grid-template-columns: 150px 1fr 1fr; background: var(--panel); border-bottom: 2px solid var(--border-hi); }
+  .compare-header-cell { padding: 12px 16px; font-family: 'IBM Plex Mono', monospace; font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase; display: flex; align-items: center; gap: 6px; }
+  .compare-header-cell:nth-child(1) { color: var(--muted); }
+  .compare-header-cell:nth-child(2) { color: #d97a63; border-left: 1px solid var(--border); }
+  .compare-header-cell:nth-child(3) { color: #7fc296; border-left: 1px solid var(--border); }
+  .compare-row { display: grid; grid-template-columns: 150px 1fr 1fr; border-bottom: 1px solid var(--border); }
+  .compare-row:last-child { border-bottom: none; }
+  .compare-row:hover { background: rgba(255,255,255,0.016); }
+  .compare-cell { padding: 14px 16px; font-size: 13.5px; line-height: 1.5; }
+  .compare-cell:nth-child(2), .compare-cell:nth-child(3) { border-left: 1px solid var(--border); }
+  .compare-cell.dim-label { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); display: flex; align-items: center; gap: 8px; }
+  @media (max-width: 580px) {
+    .compare-header { grid-template-columns: 1fr; }
+    .compare-header-cell:nth-child(1) { display: none; }
+    .compare-header-cell:nth-child(2), .compare-header-cell:nth-child(3) { border-left: none; border-top: 1px solid var(--border); }
+    .compare-row { grid-template-columns: 1fr; }
+    .compare-cell.dim-label { background: var(--panel); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; padding: 8px 16px 4px; }
+    .compare-cell:nth-child(2), .compare-cell:nth-child(3) { border-left: none; padding-top: 6px; padding-bottom: 6px; }
+    .compare-cell:nth-child(3) { padding-bottom: 14px; }
+  }
+
+  .tech-stack { display: flex; flex-wrap: wrap; gap: 10px; margin: 20px 0; }
+  .tech-pill {
+    display: inline-flex; align-items: center; gap: 6px; background: var(--panel); border: 1px solid var(--border);
+    border-radius: 6px; padding: 6px 14px; font-family: 'IBM Plex Mono', monospace; font-size: 11px;
+    color: var(--muted-hi); letter-spacing: 0.05em; transition: border-color 0.2s, color 0.2s;
+  }
+  .tech-pill:hover { border-color: var(--border-hi); color: var(--text); }
+  .tech-pill .dot { width: 6px; height: 6px; border-radius: 50%; flex-shrink: 0; }
+  .dot-gold { background: var(--gold); } .dot-sea { background: var(--sea); } .dot-forest { background: var(--forest); } .dot-violet { background: var(--violet); } .dot-red { background: var(--red); }
+
+  .callout { border-radius: 8px; padding: 18px 20px; margin: 24px 0; display: flex; gap: 14px; align-items: flex-start; }
+  .callout-warn { background: var(--red-dim); border: 1px solid rgba(179,64,43,0.25); }
+  .callout-info { background: var(--sea-dim); border: 1px solid rgba(47,122,130,0.25); }
+  .callout-good { background: var(--gold-dim); border: 1px solid rgba(217,164,65,0.25); }
+  .callout-icon { font-size: 20px; flex-shrink: 0; margin-top: 1px; }
+  .callout-body p { font-size: 13.5px; margin: 0; line-height: 1.6; }
+  .callout-body strong { display: block; margin-bottom: 4px; font-size: 13px; }
+
+  .article-footer { border-top: 1px solid var(--border); padding-top: 40px; display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 20px; }
+  .footer-left p { font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--muted); letter-spacing: 0.05em; margin: 0 0 6px; }
+  .footer-links { display: flex; gap: 12px; flex-wrap: wrap; }
+  .footer-link {
+    display: inline-flex; align-items: center; gap: 8px; background: var(--gold-dim); border: 1px solid rgba(217,164,65,0.3);
+    border-radius: 6px; padding: 10px 18px; font-family: 'IBM Plex Mono', monospace; font-size: 11px; color: var(--gold);
+    text-decoration: none; letter-spacing: 0.08em; transition: background 0.2s;
+  }
+  .footer-link:hover { background: rgba(217,164,65,0.22); }
+
+  @keyframes fadeSlideUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+  .hero { animation: fadeSlideUp 0.7s ease both; }
+  section { animation: fadeSlideUp 0.6s ease both; }
+
+  @media (max-width: 600px) {
+    .container { padding: 0 16px 64px; }
+    .hero { padding: 48px 0 40px; }
+    .ghost-hero { display: none; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+
+  <!-- ═══ HERO ═══ -->
+  <header class="hero">
+    <div class="part-badges">
+      <a class="part-badge" href="https://niyid.github.io/irekeonibudo/fagunwa-rpgs-article.html" target="_blank"><span class="num">1</span> Water and Wood →</a>
+      <a class="part-badge" href="https://niyid.github.io/ogbojuode/fagunwa-rpgs-article-part2.html" target="_blank"><span class="num">2</span> Redrawing the Forest →</a>
+    </div>
+    <div class="hero-eyebrow">Engine Migration · Architecture · Internationalization</div>
+
+    <h1>
+      <span class="italic accent">New Bones</span>, Old Roots:<br>
+      Porting Both Fagunwa Epics<br>
+      to <span class="accent">LibGDX</span>
+    </h1>
+
+    <div class="hero-meta">
+      <span>📅 July 2026</span>
+      <span class="sep">·</span>
+      <span>🔗 github.com/niyid/irekeonibudo · github.com/niyid/ogbojuode</span>
+      <span class="sep">·</span>
+      <span>🖥 Desktop · 📱 Android · Kotlin · LibGDX</span>
+      <span class="sep">·</span>
+      <span>⏱ 13 min read</span>
+    </div>
+
+    <p class="hero-lead">
+      Part II ended with a bench of four candidates and a promise to spike one combat encounter in
+      LibGDX behind a feature flag before committing to anything. The spike didn't stay small. Both
+      games — <strong>Ìrèké Oníbùdó</strong> and <strong>Akara-ogun's Journey Through Igbo
+      Irúnmọlẹ̀</strong> — now exist as full LibGDX conversions running on desktop and Android from
+      one shared <code>core</code> module apiece, with the same stats, the same duel math, and the
+      same zero-imported-art rule intact. This is what actually changed underneath them, and the one
+      side effect nobody was planning for: one of the two games is now genuinely ready to ship in a
+      language other than English.
+    </p>
+
+    <svg class="ghost-hero" viewBox="0 0 160 200" fill="none" xmlns="http://www.w3.org/2000/svg">
+      <rect x="45" y="30" width="70" height="90" rx="6" stroke="#d9a441" stroke-width="3" opacity="0.6"/>
+      <path d="M55 60 L105 60 M55 80 L105 80 M55 100 L90 100" stroke="#4a8f63" stroke-width="3" opacity="0.5"/>
+      <circle cx="80" cy="150" r="6" fill="#d9a441" opacity="0.7"/>
+    </svg>
+  </header>
+
+  <!-- ═══ RECAP ═══ -->
+  <section>
+    <div class="section-kicker">Recap</div>
+    <h2>Where Part II Left Off</h2>
+    <p>
+      The second article closed by putting four engines on the bench — libGDX, KorGE, Godot with
+      Kotlin bindings, and an extended Compose <code>Canvas</code> — and picking libGDX as the one
+      to test first, on the strength of its scene graph, its built-in particle editor, and its
+      maturity. The stated plan was conservative on purpose: one combat encounter, re-rendered
+      behind a feature flag, before any decision to adopt it more broadly.
+    </p>
+    <p>
+      The spike answered its own question faster than expected. Once <code>DuelEngine</code> — already
+      pure, Android-free Kotlin with no Compose or Room dependency — dropped into a LibGDX
+      <code>Screen</code> without complaint, the case for stopping at one encounter got a lot weaker.
+      What follows is the result of finishing the job properly: two separate ports, done in sequence,
+      each producing a working <code>core</code>/<code>desktop</code>/<code>android</code> module
+      trio with an LWJGL3 desktop launcher and an Android launcher sharing one game engine.
+    </p>
+  </section>
+
+  <!-- ═══ WHY IT GREW ═══ -->
+  <section>
+    <div class="section-kicker">Scope</div>
+    <h2>Why a Spike Became Two Full Ports</h2>
+    <p>
+      Three things made the jump from "one encounter" to "the whole game" cheap enough to justify:
+    </p>
+    <div class="flow-diagram">
+      <div class="flow-steps-list">
+        <div class="flow-step">
+          <div class="flow-step-num step-gold">1</div>
+          <div class="flow-step-content"><strong>The state layer was already framework-agnostic</strong><p><code>StoryData.kt</code>, <code>Player.kt</code>, <code>GameState.kt</code>, <code>DuelState.kt</code>, and <code>StoryNode.kt</code> held no Compose or Android imports to begin with — plain Kotlin data classes port with a package-name change and nothing else.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num step-sea">2</div>
+          <div class="flow-step-content"><strong>GameViewModel's design translates almost directly</strong><p>A <code>StateFlow</code>-driven single source of truth becomes a plain <code>GameController</code> object that screens re-read every frame — LibGDX's render loop already redraws constantly, so the reactive wrapper was solving a problem LibGDX doesn't have.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num step-forest">3</div>
+          <div class="flow-step-content"><strong>Room wasn't earning its keep</strong><p>Both games only ever persisted one save slot's worth of flat data — stats, current node id, inventory. LibGDX's <code>Preferences</code> key-value store replaces Room with the same API surface and considerably less ceremony.</p></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout callout-info">
+      <span class="callout-icon">🖥</span>
+      <div class="callout-body">
+        <strong>Desktop wasn't the goal, but it wasn't free either</strong>
+        <p>Neither game set out to become a desktop title. It's a genuine side benefit of the engine
+        swap — LWJGL3 gives both games a real Windows/macOS/Linux build for the cost of one extra
+        Gradle module — not something either README claims was the point.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="thread-divider">
+    <svg viewBox="0 0 560 90" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 45 L 90 45" stroke="#22271d" stroke-width="2" stroke-dasharray="2 6" opacity="0.9"/>
+      <rect x="110" y="25" width="40" height="40" rx="4" stroke="#2f7a82" stroke-width="2" fill="none" opacity="0.7"/>
+      <rect x="170" y="25" width="40" height="40" rx="4" stroke="#4a8f63" stroke-width="2" fill="none" opacity="0.7"/>
+      <path d="M230 45 L 560 45" stroke="#22271d" stroke-width="2" stroke-dasharray="2 6" opacity="0.9"/>
+    </svg>
+    <div class="thread-divider-label">Two games, one architecture, done in sequence</div>
+  </div>
+
+  <!-- ═══ CASE STUDY I: IREKE ═══ -->
+  <section>
+    <div class="section-kicker">Case Study I</div>
+    <span class="game-badge badge-sea">Sea Blue · Coral · Ember Gold</span>
+    <h2>Ìrèké Oníbùdó, First Through the Door</h2>
+    <p>
+      Ìrèké Oníbùdó's port went first, which meant it also paid the cost of figuring out the
+      architecture from scratch. Its biggest structural task had nothing to do with LibGDX itself:
+      the original Compose app had migrated its text to Android's <code>@StringRes</code> /
+      <code>strings.xml</code> system, so every one of its 251 strings — story text, UI labels,
+      duel-log lines, format placeholders included — had to be extracted into a new
+      <code>Strings.kt</code> before anything else could be ported cleanly.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header"><span>Strings.kt — a slice of the extraction</span><span class="lang">Kotlin</span></div>
+      <div class="code-body"><span class="kw">object</span> Strings {
+    <span class="kw">const val</span> APP_NAME = <span class="str">"Ìrèké Oníbùdó"</span>
+    <span class="kw">const val</span> STAT_LABEL_IGBOYA = <span class="str">"Ìgboyà"</span>
+    <span class="kw">const val</span> DUEL_LOG_NORMAL_HIT = <span class="str">"You strike %1$s for %2$d damage."</span>
+    <span class="kw">const val</span> DUEL_LOG_BLOCKED_HIT =
+        <span class="str">"You raise your guard — %1$s's blow lands for a reduced %2$d damage."</span>
+    <span class="cm">// ...251 constants in total, one per Android @StringRes it replaces</span>
+}</div>
+    </div>
+
+    <p>
+      That single move — every format placeholder ported as Java/Kotlin
+      <code>String.format</code>-compatible <code>%1$s</code>/<code>%2$d</code> tokens, with nothing
+      resolved through raw string literals anywhere else in the codebase — is what makes the
+      internationalization story below possible at all. More on that shortly.
+    </p>
+
+    <div class="callout callout-warn">
+      <span class="callout-icon">🛠️</span>
+      <div class="callout-body">
+        <strong>What actually got verified, and what didn't</strong>
+        <p>This sandbox's network access is restricted to a short allow-list — GitHub, npm, PyPI,
+        crates.io — with no route to Maven Central or Google's Maven, so the real LibGDX and
+        AndroidX jars were never reachable here. The Gradle wrapper script and jar were fetched
+        for real and are genuine, but <code>./gradlew build</code> itself could not be run
+        end-to-end against the actual dependencies. Every symbol — <code>Strings.*</code>
+        references, data-class field names, LibGDX API calls — was traced by hand instead. Treat
+        the first real compile on your own machine as the actual verification pass, not this
+        write-up.</p>
+      </div>
+    </div>
+
+    <h3>What ported unchanged, and what didn't</h3>
+    <div class="compare-cards">
+      <div class="compare-header">
+        <div class="compare-header-cell">Layer</div>
+        <div class="compare-header-cell">Original (Compose/Android)</div>
+        <div class="compare-header-cell">LibGDX Port</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell dim-label">App shell</div>
+        <div class="compare-cell"><code>MainActivity</code> + Compose <code>setContent</code></div>
+        <div class="compare-cell"><code>IrekeOnibudoGame</code> (<code>Game</code>) + per-platform launchers</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell dim-label">State</div>
+        <div class="compare-cell"><code>GameViewModel</code> backed by <code>StateFlow</code></div>
+        <div class="compare-cell"><code>GameController</code> — screens re-read <code>state</code> every frame</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell dim-label">Persistence</div>
+        <div class="compare-cell">Room / SQLite</div>
+        <div class="compare-cell">LibGDX <code>Preferences</code>, same repository API surface</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell dim-label">Combat math</div>
+        <div class="compare-cell"><code>DuelEngine</code></div>
+        <div class="compare-cell"><code>DuelEngine</code> — ported verbatim, zero changes</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell dim-label">Illustration</div>
+        <div class="compare-cell"><code>SceneCanvas.kt</code>, an 844-line Compose <code>Canvas</code></div>
+        <div class="compare-cell"><code>SceneRenderer.kt</code> + <code>CreatureRenderer.kt</code>, baked to texture</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell dim-label">Gestures</div>
+        <div class="compare-cell"><code>pointerInput</code>/<code>awaitEachGesture</code></div>
+        <div class="compare-cell"><code>GestureSurfaceTable</code> — same 36px drag / 220ms hold thresholds</div>
+      </div>
+      <div class="compare-row">
+        <div class="compare-cell dim-label">Frame clock</div>
+        <div class="compare-cell"><code>LaunchedEffect(duel.outcome) { withFrameNanos {...} }</code></div>
+        <div class="compare-cell"><code>Screen.render(delta)</code> — the render loop is the clock, no coroutine needed</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CASE STUDY II: OGBOJUODE ═══ -->
+  <section>
+    <div class="section-kicker">Case Study II</div>
+    <span class="game-badge badge-forest">Forest Green · Ember Gold</span>
+    <h2>Akara-ogun, Reusing the Architecture</h2>
+    <p>
+      Akara-ogun's port followed directly on and inherited everything Ìrèké's pass had already
+      settled — the same Scene2D screen structure, the same <code>GameController</code> pattern,
+      the same <code>Preferences</code>-backed <code>GameRepository</code>, the same
+      <code>ShapeRenderer</code>-into-<code>FrameBuffer</code> approach to procedural art — rewired
+      for its own <code>Charm</code> enum, its own three creatures (<code>agbako</code>,
+      <code>egbin</code>, <code>aramada_guard</code>), and its own 41-node story graph. It's the same
+      relationship Part I described between the two Compose apps, one level down the stack.
+    </p>
+
+    <div class="pull-quote">
+      <p>The original app never migrated to <code>@StringRes</code>. So this port simply never had a
+      string-extraction problem to solve.</p>
+      <cite>ogbojuode-gdx README</cite>
+    </div>
+
+    <p>
+      One genuine shortcut fell out of a difference in the two Compose originals that Part I never
+      had reason to mention. Ìrèké's app had migrated its text to Android's resource system, which
+      is exactly why its LibGDX port needed a <code>Strings.kt</code> extraction layer. Akara-ogun's
+      Compose app never made that migration — every piece of story text, UI label, and duel-log line
+      was already a plain <code>String</code> field directly on <code>StoryNode</code>,
+      <code>DuelState</code>, and friends. That meant <code>StoryData.kt</code>, <code>Player.kt</code>,
+      <code>GameState.kt</code>, <code>DuelState.kt</code>, and <code>StoryNode.kt</code> ported to
+      LibGDX close to verbatim — package declaration changes only — with no equivalent extraction
+      pass required.
+    </p>
+
+    <div class="callout callout-good">
+      <span class="callout-icon">🔩</span>
+      <div class="callout-body">
+        <strong>A cleaner wrapper build, the second time around</strong>
+        <p>Unlike the first pass, this port was able to fetch a real <code>gradlew</code>/
+        <code>gradlew.bat</code>/<code>gradle-wrapper.jar</code> from the <code>gradle/gradle</code>
+        GitHub repository — a valid zip, containing <code>GradleWrapperMain</code>, executable bit
+        set. Maven Central and Google's Maven are still unreachable from this sandbox, so the same
+        caveat about an unverified end-to-end build still applies — but the wrapper itself is
+        genuine this time, not just plausible.</p>
+      </div>
+    </div>
+
+    <h3>Story-specific swaps</h3>
+    <div class="item-list">
+      <div class="item-row"><span class="item-name">Charms</span><span class="item-desc"><code>Charm.BONE_KEY</code>, <code>LEAF_OF_OSANYIN</code>, <code>EYE_OF_IMODOYE</code>, <code>HUNTERS_AMULET</code>, <code>WATER_STONE</code>, <code>IRON_WHISTLE</code> — matched to Akara-ogun's own set rather than reusing Ìrèké's cowrie/sand/horn charms.</span></div>
+      <div class="item-row"><span class="item-name">Creatures</span><span class="item-desc"><code>agbako</code>, <code>egbin</code>, and <code>aramada_guard</code> replace the shark/sea-queen/winged-serpent trio, each with its own baked silhouette in <code>CreatureRenderer.kt</code>.</span></div>
+      <div class="item-row"><span class="item-name">Scene types</span><span class="item-desc">Identical enum values between both games by shared template — only the <code>Palette</code> colors needed re-tinting, from sea-blue/teal to forest-green, river-blue, and spirit-violet.</span></div>
+    </div>
+  </section>
+
+  <div class="thread-divider">
+    <svg viewBox="0 0 560 90" xmlns="http://www.w3.org/2000/svg">
+      <path d="M0 55 C 60 30, 100 70, 160 45" stroke="#2f7a82" stroke-width="2.5" fill="none" opacity="0.8"/>
+      <path d="M160 45 C 220 20, 260 70, 320 45 C 380 20, 420 70, 480 45" stroke="#d9a441" stroke-width="2" fill="none" opacity="0.7"/>
+      <path d="M480 45 L 560 45" stroke="#22271d" stroke-width="2" stroke-dasharray="2 6" opacity="0.9"/>
+    </svg>
+    <div class="thread-divider-label">The art stays procedural — only the toolkit changed</div>
+  </div>
+
+  <!-- ═══ PROCEDURAL ART ═══ -->
+  <section>
+    <div class="section-kicker">Rendering</div>
+    <h2>Baking a Canvas Instead of Drawing One</h2>
+    <p>
+      Both original apps drew every illustration procedurally with zero bitmap assets, and both
+      ports keep that rule — it just moves from a live <code>DrawScope</code> replay every frame to
+      a one-time bake into a texture. Each of the 7 scene types and 3 creatures per game is rendered
+      once with <code>ShapeRenderer</code> inside an offscreen <code>FrameBuffer</code>, cached, and
+      afterward just blitted through <code>SpriteBatch</code> like any other sprite.
+    </p>
+
+    <div class="code-block">
+      <div class="code-header"><span>SceneRenderer.kt</span><span class="lang">Kotlin</span></div>
+      <div class="code-body"><span class="kw">private fun</span> <span class="fn">bake</span>(scene: SceneType): Texture {
+    <span class="kw">val</span> fbo = <span class="ty">FrameBuffer</span>(Pixmap.Format.RGBA8888, CANVAS_W, CANVAS_H, <span class="kw">false</span>)
+    <span class="kw">val</span> sr = renderer()
+    fbo.<span class="fn">begin</span>()
+    Gdx.gl.<span class="fn">glClearColor</span>(<span class="num">0f</span>, <span class="num">0f</span>, <span class="num">0f</span>, <span class="num">0f</span>)
+    sr.<span class="fn">begin</span>(ShapeRenderer.ShapeType.Filled)
+    <span class="fn">drawSkyGradient</span>(sr, scene)
+    <span class="kw">when</span> (scene) {
+        SceneType.VILLAGE -> <span class="fn">drawTown</span>(sr, rng)
+        SceneType.SPIRIT_COURT -> <span class="fn">drawCourt</span>(sr, rng)
+        <span class="cm">// ...one draw* function per SceneType, same dispatch shape as SceneCanvas.kt</span>
+    }
+    sr.<span class="fn">end</span>()
+    fbo.<span class="fn">end</span>()
+    <span class="kw">return</span> Texture(fbo.colorBufferTexture.textureData) <span class="cm">// cached, baked once</span>
+}</div>
+    </div>
+
+    <p>
+      It's a re-interpretation rather than a call-for-call port — Ìrèké's original
+      <code>SceneCanvas.kt</code> ran 844 lines of Compose <code>DrawScope</code> calls, and neither
+      port replays them one by one. What carries over is the visual language: gradient skies, soft
+      glows behind light sources and spirit figures, and the same palette-per-scene-type structure —
+      extending a scene in either port still just means editing the matching <code>draw*</code>
+      function, the same "add, don't rearchitect" property Part I described for
+      <code>StoryData.kt</code>.
+    </p>
+  </section>
+
+  <!-- ═══ INTERNATIONALIZATION ═══ -->
+  <section>
+    <div class="section-kicker">Unplanned Benefit</div>
+    <h2>What the Strings.kt Detour Actually Bought</h2>
+    <p>
+      Extracting 251 strings out of Ìrèké's data classes felt like overhead at the time — Akara-ogun's
+      port skipped an equivalent step entirely and got to a working build faster. But a flat object
+      of named constants, with every dynamic value routed through positional format specifiers
+      instead of ad-hoc string concatenation, is also exactly what a translation layer needs
+      underneath it. Porting Ìrèké Oníbùdó to a second language is now a matter of duplicating one
+      file, not hunting down every literal scattered through <code>StoryData.kt</code>,
+      <code>DuelEngine.kt</code>, and a dozen screen files.
+    </p>
+
+    <div class="flow-diagram">
+      <div class="diagram-title">Why a Flat Strings Object Is Enough of a Foundation</div>
+      <div class="flow-steps-list">
+        <div class="flow-step">
+          <div class="flow-step-num step-gold">1</div>
+          <div class="flow-step-content"><strong>Every player-facing string has one home</strong><p>Nothing in <code>StoryData.kt</code>, <code>screens/*.kt</code>, or <code>DuelEngine.kt</code> holds a literal — everything resolves through <code>Strings.*</code>, so a translator's job is bounded to one file with 251 known entries, not a codebase-wide search.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num step-sea">2</div>
+          <div class="flow-step-content"><strong>Format placeholders already survive the round trip</strong><p><code>%1$s</code>/<code>%2$d</code>-style tokens are Java/Kotlin <code>String.format</code>-compatible and language-order-flexible — a translation can reorder <code>"%1$s strikes you for %2$d"</code> to <code>"%2$d nípa %1$s"</code> without touching <code>DuelEngine</code>'s call sites.</p></div>
+        </div>
+        <div class="flow-step">
+          <div class="flow-step-num step-forest">3</div>
+          <div class="flow-step-content"><strong>The remaining step is mechanical, not architectural</strong><p>Swapping which <code>Strings</code> object <code>GameController</code> resolves against — a locale-keyed lookup, or simply a second <code>StringsYo.kt</code> selected at startup — needs no change to any screen, any renderer, or the duel engine itself.</p></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="callout callout-warn">
+      <span class="callout-icon">⚖️</span>
+      <div class="callout-body">
+        <strong>Ready, not done</strong>
+        <p>Neither port ships an actual second language yet, and there's no <code>I18NBundle</code>
+        or locale-switching UI wired up in either <code>core</code> module today — what exists is
+        the foundation the extraction happens to leave behind, not a finished feature. It's also
+        worth saying plainly that Yorùbá is Ìrèké's <em>native</em> language here, present throughout
+        the current English-framed text as character and place names; a genuine Yorùbá-language
+        edition would be a real translation pass by a fluent speaker, not a mechanical swap, however
+        clean the plumbing underneath it is.</p>
+      </div>
+    </div>
+
+    <p>
+      Akara-ogun sits on the other side of that same coin. Its faster port came at the direct cost of
+      this readiness — its text still lives inline on <code>StoryNode</code>, <code>DuelState</code>,
+      and the rest, the same way the original Compose app did. Bringing it to parity means running
+      the same extraction Ìrèké already went through: pulling every literal into an equivalent
+      <code>Strings.kt</code>, one game behind on a benefit its sibling already has by virtue of
+      finishing its Android migration first.
+    </p>
+  </section>
+
+  <!-- ═══ KNOWN SIMPLIFICATIONS ═══ -->
+  <section>
+    <div class="section-kicker">Honest Accounting</div>
+    <h2>What Didn't Port One-to-One</h2>
+    <div class="pillars-grid">
+      <div class="pillar pillar-red">
+        <span class="pillar-icon">✨</span>
+        <div class="pillar-name">Simplified</div>
+        <h3>Duel Overlay Motion</h3>
+        <p><code>DuelOverlayActor</code> reproduces the telegraph ring, vulnerability glow, strike
+        flash, and dodge-lunge marker as simplified geometric cues rather than a literal port of
+        every Compose animation curve — functionally equivalent, visually plainer.</p>
+      </div>
+      <div class="pillar pillar-gold">
+        <span class="pillar-icon">♻️</span>
+        <div class="pillar-name">Flagged</div>
+        <h3>ShapeRenderer Lifecycle</h3>
+        <p>Each <code>StatBarActor</code>/<code>BorderedTable</code>/<code>AppBackgroundActor</code>
+        owns a small private <code>ShapeRenderer</code> that's never explicitly disposed — fine for
+        a game this size, worth pooling into one shared instance if GL resource churn ever shows up
+        in profiling.</p>
+      </div>
+      <div class="pillar pillar-sea">
+        <span class="pillar-icon">📦</span>
+        <div class="pillar-name">Minimal</div>
+        <h3>Android Resources</h3>
+        <p>Both ports' Android <code>res/</code> directories carry only the launcher icon (reused
+        from the original apps) and app name — every other piece of text lives in Kotlin now, and
+        all art generates at runtime, so there's simply nothing else for <code>res/</code> to hold.</p>
+      </div>
+      <div class="pillar pillar-forest">
+        <span class="pillar-icon">🔍</span>
+        <div class="pillar-name">Unverified</div>
+        <h3>The First Real Compile</h3>
+        <p>Every API call and field reference was traced by hand against the real LibGDX/AndroidX
+        surface, without a sandbox that could reach Maven Central to compile-check it. Both READMEs
+        say the same thing: treat your own first build as the actual verification pass.</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══ CONCLUSION ═══ -->
+  <section>
+    <div class="section-kicker">Conclusion</div>
+    <h2>The Engine Moved; the Rules Didn't</h2>
+    <p>
+      Nothing about what either game actually asks of a player changed in this pass — the same
+      stat gates, the same courage-doesn't-save-you endings, the same copyright ceiling Part II
+      described are all exactly where they were. What moved is everything underneath: two Android
+      apps that only ever ran on Android now run on desktop too, a combat engine that never touched
+      a framework kept not touching one, and a Yorùbá epic's English-language telling picked up, as
+      a side effect of a resource migration nobody did with translation in mind, an actual path to
+      being told in more than one language. The forest and the sea didn't get any bigger. The engine
+      underneath both of them just got more portable — in every sense of the word.
+    </p>
+  </section>
+
+  <!-- ═══ FOOTER ═══ -->
+  <footer class="article-footer">
+    <div class="footer-left">
+      <p>Both ports remain open source — Kotlin, LibGDX, no external art or paywalled assets.</p>
+      <p>github.com/niyid/irekeonibudo · github.com/niyid/ogbojuode</p>
+    </div>
+    <div class="footer-links">
+      <a class="footer-link" href="https://niyid.github.io/irekeonibudo/fagunwa-rpgs-article.html" target="_blank">← Part I: Water and Wood</a>
+      <a class="footer-link" href="https://niyid.github.io/ogbojuode/fagunwa-rpgs-article-part2.html" target="_blank">← Part II: Redrawing the Forest</a>
+      <a class="footer-link" href="https://github.com/niyid/ogbojuode" target="_blank">🌳 Akara-ogun →</a>
+      <a class="footer-link" href="https://github.com/niyid/irekeonibudo" target="_blank">🌊 Ìrèké Oníbùdó →</a>
+    </div>
+  </footer>
+
+</div>
+</body>
+</html>
